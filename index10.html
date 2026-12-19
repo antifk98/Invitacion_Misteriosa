@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>¡Nos Casamos! - Leire y Unai</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            background: #000 url('https://www.transparenttextures.com/patterns/stardust.png');
+            color: #feda4a;
+            font-family: 'Century Gothic', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .pantalla-completa {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+        }
+
+        /* 1. Botón de inicio (siempre visible al abrir) */
+        #pantalla-inicio {
+            display: flex;
+            background-color: #000;
+            z-index: 100;
+        }
+
+        #btn-iniciar {
+            padding: clamp(12px, 3vh, 18px) clamp(28px, 6vw, 44px);
+            font-size: clamp(1rem, min(4vw, 6vh), 1.5rem);
+            color: #000;
+            background-color: #feda4a;
+            border: 2px solid #feda4a;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        #btn-iniciar:hover {
+            background-color: #000;
+            color: #feda4a;
+        }
+
+        /* 2. Aviso para girar el móvil (aparece tras pulsar el botón si está en vertical) */
+        #pantalla-girar {
+            background-color: #000;
+            z-index: 120;
+            gap: 18px;
+        }
+
+        .icono-girar {
+            width: 96px;
+            height: 96px;
+            color: #feda4a;
+            animation: girarMovil 2.6s ease-in-out infinite;
+        }
+
+        @keyframes girarMovil {
+            0%, 15% { transform: rotate(0deg); }
+            45%, 75% { transform: rotate(-90deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .titulo-girar {
+            margin: 0;
+            font-size: clamp(1.25rem, 5.5vw, 1.8rem);
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitulo-girar {
+            margin: 0;
+            max-width: 340px;
+            color: #fff;
+            font-size: clamp(0.9rem, 3.8vw, 1.05rem);
+            line-height: 1.45;
+            opacity: 0.85;
+        }
+
+        #btn-sin-girar {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            color: #feda4a;
+            background: transparent;
+            border: 1px solid rgba(254, 218, 74, 0.55);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        #btn-sin-girar:hover {
+            background: rgba(254, 218, 74, 0.15);
+        }
+
+        /* 3. Intro azul */
+        #pantalla-intro-azul {
+            background-color: #000;
+            z-index: 90;
+        }
+
+        #texto-intro-azul {
+            margin: 0;
+            max-width: 900px;
+            color: #4bd5ee;
+            font-size: clamp(1.15rem, min(4vw, 6vh), 2.5rem);
+            line-height: 1.4;
+            opacity: 0;
+            animation: aparecerDesaparecer 5s ease-in-out forwards;
+        }
+
+        @keyframes aparecerDesaparecer {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* 4. Crawl de Star Wars responsive */
+        #galaxia {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            perspective: 350px;
+            perspective: 65vh;
+            perspective: 65dvh;
+            perspective-origin: 50% 50%;
+            display: none;
+            overflow: hidden;
+            transition: opacity 1s ease-out;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 10%, rgba(0, 0, 0, 0.4) 24%, #000 46%, #000 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, transparent 10%, rgba(0, 0, 0, 0.4) 24%, #000 46%, #000 100%);
+        }
+
+        #plano-crawl {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: min(92vw, 900px);
+            height: 220%;
+            transform: translateX(-50%) rotateX(28deg);
+            transform-origin: 50% 100%;
+            overflow: hidden;
+        }
+
+        #texto-crawl {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            margin: 0;
+            text-align: justify;
+            hyphens: auto;
+            font-size: clamp(1.15rem, 3.6vw, 2.8rem);
+            line-height: 1.5em;
+            letter-spacing: 0.04em;
+            will-change: transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        #texto-crawl p {
+            margin: 0 0 1.2em;
+        }
+
+        .titulo {
+            text-align: center;
+            font-size: 1.55em;
+            line-height: 1.25;
+            margin-bottom: 1.2em;
+            font-weight: bold;
+        }
+
+        .animar-crawl {
+            animation: crawl var(--duracion-crawl, 83s) linear forwards;
+        }
+
+        @keyframes crawl {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(var(--distancia-crawl, -3500px)); }
+        }
+
+        /* 5. Pantalla final */
+        #pantalla-final {
+            background-color: transparent;
+            z-index: 100;
+            padding: 16px 20px;
+            overflow-y: auto;
+            animation: aparecer 2s ease-in forwards;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .titulo-final {
+            font-size: clamp(1.6rem, min(7vw, 11vh), 4.5rem);
+            margin: 0 0 clamp(6px, 2vh, 16px);
+            text-shadow: 2px 2px 4px #000;
+        }
+
+        .datos-boda {
+            font-size: clamp(0.95rem, min(3.2vw, 5vh), 1.8rem);
+            margin-bottom: clamp(16px, 4.5vh, 42px);
+            color: #fff;
+        }
+
+        .datos-boda p {
+            margin: 4px 0;
+        }
+
+        .enlaces-finales {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: clamp(12px, 2.5vh, 20px);
+            justify-content: center;
+            align-items: stretch;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .enlace-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(10px, 2.5vh, 16px) 20px;
+            flex: 1 1 250px;
+            max-width: 320px;
+            color: #fff;
+            border: 2px solid #feda4a;
+            background: rgba(0, 0, 0, 0.7);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: clamp(0.85rem, min(2.2vw, 3.8vh), 1.05rem);
+            font-weight: bold;
+            line-height: 1.3;
+            transition: all 0.3s ease;
+        }
+
+        .enlace-btn:hover {
+            background: #feda4a;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-inicio" class="pantalla-completa">
+        <button id="btn-iniciar" onclick="iniciarMision()">Comenzar Transmisión</button>
+    </div>
+
+    <div id="pantalla-girar" class="pantalla-completa">
+        <svg class="icono-girar" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="32" y="18" width="36" height="64" rx="6"></rect>
+            <line x1="45" y1="26" x2="55" y2="26"></line>
+            <circle cx="50" cy="73" r="2.2" fill="currentColor"></circle>
+        </svg>
+        <h2 class="titulo-girar">Gira tu móvil en horizontal</h2>
+        <p class="subtitulo-girar">La transmisión comenzará automáticamente en cuanto pongas el móvil de lado.</p>
+        <button id="btn-sin-girar" onclick="continuarSinGirar()">Continuar en vertical</button>
+    </div>
+
+    <div id="pantalla-intro-azul" class="pantalla-completa">
+        <p id="texto-intro-azul">Hace mucho tiempo, en una galaxia muy, muy lejana...</p>
+    </div>
+
+    <div id="galaxia">
+        <div id="plano-crawl">
+            <div id="texto-crawl">
+                <div class="titulo">EPISODIO I<br>UNA NUEVA ALIANZA</div>
+
+                <p>La galaxia se encuentra en un periodo de gran expectación. Desde los confines más remotos hasta el núcleo del sistema estelar de Navarra, se ha emitido un comunicado urgente que cambiará el destino de la República.</p>
+
+                <p>Leire y Unai, tras innumerables aventuras compartidas, misiones encubiertas y tras esquivar las trampas del Lado Oscuro, han decidido unir sus fuerzas de manera definitiva. La Fuerza ha despertado con un poder inigualable y es el momento de sellar esta alianza por todo lo alto.</p>
+
+                <p>El Alto Mando de la Rebelión ha convocado a sus aliados más leales, valientes y fiesteros para asistir a una cumbre sin precedentes. Los espías Bothan han confirmado que habrá abundantes provisiones, elixires de los rincones más exóticos de la galaxia y música en la cantina hasta que caiga el Imperio.</p>
+
+                <p>Saca brillo a tu armadura, prepara tu nave para dar el salto al hiperespacio, ajusta las coordenadas de navegación y mantente a la espera de las instrucciones finales.</p>
+
+                <p style="text-align: center; margin-top: 1.5em; font-weight: bold;">Que la Fuerza te acompañe...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-final" class="pantalla-completa">
+        <h1 class="titulo-final">Boda Leire & Unai</h1>
+        <div class="datos-boda">
+            <p><strong>Fecha:</strong> 13/11/2027</p>
+            <p><strong>Planeta:</strong> Hotel Luze El Toro</p>
+        </div>
+        <div class="enlaces-finales">
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSf6UzpPIvAITrcz62n_hB0R6xRO8MhsfqRMi2g7bqR9PQDkmA/viewform?usp=dialog" target="_blank" rel="noopener noreferrer" class="enlace-btn">CONFIRMA TU ASISTENCIA A LA BASE REBELDE</a>
+            <a href="TU_LINK_DE_SPOTIFY_AQUI" target="_blank" rel="noopener noreferrer" class="enlace-btn">AÑADE TUS TEMAS A LA CANTINA DE MOS EISLEY</a>
+        </div>
+    </div>
+
+    <!-- Archivo de audio -->
+    <audio id="musica-fondo" src="star_wars_theme.mp3" preload="auto"></audio>
+
+    <script>
+        const DURACION_INTRO_AZUL_MS = 6000;
+        const DURACION_CRAWL_MS = 83000;
+        const DURACION_FADE_GALAXIA_MS = 1000;
+
+        let esperandoGiro = false;
+        let secuenciaIniciada = false;
+        let reproduciendoMusica = false;
+
+        const pantallaInicio = document.getElementById('pantalla-inicio');
+        const pantallaGirar = document.getElementById('pantalla-girar');
+        const pantallaIntroAzul = document.getElementById('pantalla-intro-azul');
+        const galaxia = document.getElementById('galaxia');
+        const textoCrawl = document.getElementById('texto-crawl');
+        const pantallaFinal = document.getElementById('pantalla-final');
+        const audio = document.getElementById('musica-fondo');
+
+        function estaEnVertical() {
+            return window.innerHeight > window.innerWidth;
+        }
+
+        function desbloquearAudio() {
+            audio.muted = true;
+            audio.volume = 0.8;
+            const promesa = audio.play();
+            if (promesa !== undefined) {
+                promesa.then(() => {
+                    if (!reproduciendoMusica) {
+                        audio.pause();
+                        audio.currentTime = 0;
+                        audio.muted = false;
+                    }
+                }).catch(() => {
+                    audio.muted = false;
+                });
+            } else {
+                audio.muted = false;
+            }
+        }
+
+        function activarPantallaCompleta() {
+            const elem = document.documentElement;
+            try {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(() => {});
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) {
+                    elem.msRequestFullscreen();
+                }
+            } catch (e) {}
+        }
+
+        function iniciarMision() {
+            if (esperandoGiro || secuenciaIniciada) return;
+
+            // Desbloqueamos audio y pantalla completa con el primer clic
+            activarPantallaCompleta();
+            desbloquearAudio();
+
+            pantallaInicio.style.display = 'none';
+
+            if (estaEnVertical()) {
+                esperandoGiro = true;
+                pantallaGirar.style.display = 'flex';
+            } else {
+                iniciarSecuencia();
+            }
+        }
+
+        function continuarSinGirar() {
+            if (secuenciaIniciada) return;
+            iniciarSecuencia();
+        }
+
+        function iniciarSecuencia() {
+            if (secuenciaIniciada) return;
+            esperandoGiro = false;
+            secuenciaIniciada = true;
+
+            pantallaInicio.style.display = 'none';
+            pantallaGirar.style.display = 'none';
+            pantallaIntroAzul.style.display = 'flex';
+
+            setTimeout(() => {
+                pantallaIntroAzul.style.display = 'none';
+                galaxia.style.display = 'block';
+
+                const distancia = Math.round(galaxia.offsetHeight * 1.85 + textoCrawl.scrollHeight);
+                textoCrawl.style.setProperty('--distancia-crawl', `-${distancia}px`);
+                textoCrawl.style.setProperty('--duracion-crawl', `${DURACION_CRAWL_MS / 1000}s`);
+                void textoCrawl.offsetWidth;
+                textoCrawl.classList.add('animar-crawl');
+
+                reproduciendoMusica = true;
+                audio.muted = false;
+                audio.currentTime = 0;
+                audio.volume = 0.8;
+                audio.play().catch(() => {});
+
+                setTimeout(() => {
+                    galaxia.style.opacity = '0';
+
+                    setTimeout(() => {
+                        galaxia.style.display = 'none';
+                        pantallaFinal.style.display = 'flex';
+                    }, DURACION_FADE_GALAXIA_MS);
+
+                }, DURACION_CRAWL_MS);
+
+            }, DURACION_INTRO_AZUL_MS);
+        }
+
+        let timerOrientacion;
+        function verificarOrientacion() {
+            if (!esperandoGiro || secuenciaIniciada) return;
+            if (!estaEnVertical()) {
+                iniciarSecuencia();
+            }
+        }
+
+        function manejarCambioOrientacion() {
+            if (!esperandoGiro || secuenciaIniciada) return;
+            clearTimeout(timerOrientacion);
+            timerOrientacion = setTimeout(verificarOrientacion, 200);
+        }
+
+        window.addEventListener('resize', manejarCambioOrientacion);
+        window.addEventListener('orientationchange', manejarCambioOrientacion);
+    </script>
+</body>
+</html>
